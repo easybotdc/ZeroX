@@ -1,0 +1,417 @@
+ZeroX tool catalog.
+To use a tool: call load_tools with names="tool_a,tool_b" (and/or category=).
+Those schemas attach on the next round — then call them.
+Do not invent tool names. Prefer the exact names below.
+
+## info
+list_channels — List server channels. Optional type filter: text, voice, forum, category, stage, announcement. Optional limit.
+list_roles — List all roles with position, color, and admin flag.
+get_server_info — Server overview: name, member count, boosts, community/NEWS features.
+get_channel_info — Details for a channel (topic, slowmode, voice limit/bitrate, overwrites count).
+list_channel_permissions — List permission overwrites on a channel.
+get_member_info — Info about a member: roles, join date, admin flag, timeout status.
+list_members — Search/list members (max 50). Optional name query.
+list_role_members — List members who have a given role.
+list_boosters — List Nitro boosters and boost tier/count.
+bot_stats — Database stats: action counts by tool, memories, aliases, settings.
+get_effective_permissions — Computed permissions for a member (guild-wide or in a channel).
+list_who_can_see — Who can currently View Channel (up to 50 listed + total). Optional skip_bots.
+list_empty_roles — Roles with zero members (skips @everyone and managed roles).
+list_quiet_channels — Text channels with no recent posts (default last 14 days).
+list_timed_out_members — Members currently timed out.
+list_dangerous_roles — Roles that have admin/manage server/ban/kick/manage roles/mention everyone.
+compare_member_roles — Diff two members' roles: only_a, only_b, shared.
+get_member_avatar — Avatar and banner links for a member.
+get_role_info — Full info for one role: permissions, member count, color, position, flags.
+export_members — Upload a CSV of members (optionally only one role) to this channel.
+export_channel_transcript — Upload a .txt transcript of a channel's recent messages to this channel.
+member_profile — Full dossier on a member: account age, join date, roles, warnings, cases, notes, XP level, inviter, watch status.
+ai_scan_messages — AI scan of a channel's recent messages for rule-breaking content (harassment, scams, slurs, spam…). Reports flagged messages with links; never deletes or punishes.
+ai_review_member — AI summary of one member's recent behaviour in a channel with risk level and a suggested action (advice only).
+
+## channels
+create_channel — Create a channel. Types: text, voice, announcement/news (needs Community), forum, category, stage. Bot can CREATE voice channels but never joins/talks/streams in VC.
+create_text_channel — Create a text channel (alias of create_channel type=text).
+create_voice_channel — Create a voice channel (bot will not join it).
+create_announcement_channel — Create an announcement/news channel (Community server required).
+create_forum_channel — Create a forum channel.
+create_category — Create a category.
+edit_channel — Edit channel name/topic/nsfw/category/position; voice also user_limit/bitrate.
+delete_channel — Delete a channel.
+clone_channel — Clone a channel (copies overwrites).
+set_slowmode — Set slowmode seconds on a text/announcement channel (0 disables).
+set_nsfw — Mark or unmark a channel as NSFW.
+hide_channel — Hide a channel from @everyone (deny View Channel).
+unhide_channel — Unhide a channel (reset @everyone View Channel to inherit).
+lock_channel — Lock channel: deny @everyone send (text) or connect (voice).
+unlock_channel — Unlock channel: reset @everyone send/connect to inherit.
+restrict_perms_below_role — Deny permissions for every role below a pivot role on a channel (text or voice). Default: send_messages (text) or connect (voice). Aliases: chat/talk/send, view/see, connect/join, speak/mic, stream, etc.
+set_channel_permissions — Allow, deny, or reset specific permissions for a role, member, or @everyone on any channel. Merges bits.
+clear_channel_permission_overwrites — Clear one role's overwrite or all overwrites on a channel.
+sync_channel_permissions — Sync channel overwrites with its category.
+follow_announcement — Follow an announcement/news channel into a destination text channel.
+bulk_create_channels — Create multiple channels at once (e.g. 'rules, announcements, general').
+set_category_slowmode — Set slowmode delay in seconds for all text channels in a category.
+clone_channel_permissions — Copy all role and member permission overwrites from a source channel to a target channel.
+archive_channel — Move a channel into an Archived category and set @everyone Send Messages to False.
+set_channel_topic — Update or clear the topic of a text channel or forum.
+sync_all_channels_in_category — Sync permissions of every channel in a category with the category's permissions.
+slowmode_raid_mode — Set slowmode across all public text channels in one command to stop spam raids.
+nuke_channel — Wipe a channel: clone it (same perms/settings/position) and delete the original. Needs confirm=true.
+sort_channels — Sort the channels in a category alphabetically (text first, then voice).
+set_channel_automation — Per-channel automation without AI: auto_thread (thread per message), auto_publish (crosspost announcements), media_only (delete posts without media), links_blocked. Only flags you pass change; staff are exempt from deletions.
+list_channel_automation — Show channels with automation enabled.
+
+## roles
+create_role — Create a role.
+delete_role — Delete a role.
+edit_role — Edit a role's name/color/hoist/mentionable.
+rank — Give a member a role, including Administrator roles (bot must have Administrator and sit above the role). Works on regular members, the owner, Administrators, and yourself.
+unrank — Remove a role from a member (including staff). Hierarchy still applies: bot must sit above the role.
+move_role — Change a role's position in the hierarchy (integer position).
+set_role_permissions — Enable/disable guild permission flags on a role (comma-separated), including Administrator.
+copy_role — Duplicate a role's color/perms/hoist (including Administrator roles if the bot has Administrator).
+mass_rank — Give one role to many members at once (comma-separated, max 25).
+clean_empty_roles — Find and delete roles that have 0 members assigned. Default dry_run=true for safety.
+compare_roles — Compare two roles: member count, color, position, and permission differences.
+clone_role_permissions — Copy all permissions from source_role to target_role.
+bulk_role_add — Add a role to all members matching filter criteria (with dry-run preview).
+bulk_role_remove — Remove a role from all members who currently hold it (with dry-run preview).
+
+## moderation
+timeout_member — Timeout a member. Never works on yourself, the owner, or Administrators.
+remove_timeout — Remove a member's timeout. Non-punitive — OK on admins/owner/yourself (hierarchy still applies).
+kick_member — Kick a member. Never works on yourself, the owner, or Administrators.
+ban_member — Ban a member. Never works on yourself, the owner, or Administrators.
+unban_member — Unban a user by id, mention, or username.
+softban_member — Softban: ban then unban (kick + delete recent messages, no lasting ban). Never works on yourself, the owner, or Administrators.
+change_nickname — Change a member nickname (empty string clears). Works on yourself / admins / owner (unlike kick/ban). Discord may still block editing the owner's nick or anyone above the bot role.
+purge_messages — Bulk-delete the most recent N messages in a text channel/thread (max 50). Use delete_message instead when they point at a specific message. Your short confirmation reply will be auto-deleted a few seconds later. Optional filters; pinned messages are never purged. Max 500.
+purge_user_messages — Delete a member's recent messages in a channel (scan last 200, max 100 deletes).
+delete_message — Delete specific message(s) by id, Discord message link, or the message the admin replied to (use_replied_message=true for 'delete that/this message'). Not for bulk recent purges — use purge_messages for 'delete the last N'.
+warn_member — Record a warning for a member (logged in SQLite). Never on owner/admins/self. Applies set_warning_policy escalation automatically.
+list_warnings — List recent warnings. Optional member filter.
+remove_warning — Delete one warning by id.
+clear_warnings — Clear all warnings for a member.
+mass_timeout — Timeout up to 10 members at once. Never owner/admins/self.
+note_member — Save a staff note about a member (not a warning — private to ZeroX DB).
+list_member_notes — List staff notes for a member.
+clear_member_notes — Delete one note (note_id) or all notes for a member.
+open_mod_case — Open a staff case file (not a Discord warn). kind: warn, kick, ban, timeout, note, other.
+list_mod_cases — List recent mod case files. Optional member filter.
+get_mod_case — Get one mod case by id.
+close_mod_case — Close a mod case file.
+tempban_member — Ban a member now and auto-unban later (min 60s, max 30d). Never on owner/admins/self.
+temprole_member — Give a role now and remove it later (min 60s, max 30d). Administrator roles allowed if the bot has Administrator.
+set_warning_policy — Auto-punish when a member reaches N warnings, e.g. '3:timeout:1h, 5:kick, 7:ban'. 'off' clears.
+get_warning_policy — Show the warning escalation rules.
+
+## chat
+send_message — Type/post a message as ZeroX. Can include text and/or media: file_url / image_url / gif_url (https — gif/png/jpg/mp4 only; Discord previews the URL) and/or sticker (guild sticker name/id).
+send_embed — Post a rich embed as ZeroX (title/description/color/footer/image https URL).
+pin_message — Pin a message (id/link or use_replied_message=true).
+unpin_message — Unpin a message (id/link or use_replied_message=true).
+list_pins — List pinned messages in a channel.
+add_reaction — Add an emoji reaction to a message (unicode or <:name:id>).
+remove_reaction — Remove a reaction. Omit member to remove ZeroX's own reaction.
+get_message — Fetch a message by id/link or the replied-to message.
+search_messages — Scan recent channel history for messages matching a text query and/or author (client-side).
+crosspost_message — Publish/crosspost an announcement-channel message.
+edit_bot_message — Edit one of ZeroX's own messages (id/link or reply to it).
+clear_reactions — Remove all reactions from a message (or all of one emoji).
+send_link_buttons — Post a message with up to 5 link buttons: buttons='Website|https://…, Store|https://…'.
+
+## threads_forums
+create_thread — Create a public thread in a text channel, or from a message_id.
+create_private_thread — Create a private thread in a text channel.
+create_forum_post — Create a new forum post/thread with a starter message.
+list_threads — List active threads (optionally for one parent channel). include_archived for archived too.
+archive_thread — Archive or unarchive a thread (archived=true/false).
+lock_thread — Lock or unlock a thread (locked=true/false).
+edit_thread — Edit thread name / slowmode / auto-archive.
+add_thread_member — Add a member to a thread.
+remove_thread_member — Remove a member from a thread.
+list_forum_tags — List tags on a forum channel.
+add_forum_tag — Add a tag to a forum (max 20). Name max 20 chars.
+delete_forum_tag — Remove a forum tag by name or id.
+set_forum_post_tags — Set applied tags on a forum post/thread (comma-separated names/ids; empty clears).
+
+## voice_stage
+list_voice_members — Who is in voice/stage channels right now. Optional channel filter.
+move_member — Move a member to a voice/stage channel (OK on admins/owner), or channel=none to disconnect (disconnect is punitive — regular members only). Bot does not join VC.
+disconnect_member — Disconnect a member from voice. Punitive — never on yourself, the owner, or Administrators.
+server_mute_member — Server mute/unmute a member in voice (mute=true/false). Punitive — not for owner/admins/self.
+server_deafen_member — Server deafen/undeafen a member (deafen=true/false). Punitive — not for owner/admins/self.
+set_voice_status — Set or clear a voice channel status text (bot never joins VC).
+move_all_voice — Move everyone from one voice/stage channel to another.
+disconnect_all_voice — Disconnect everyone in a VC. Requires confirm=true. Skips owner/admins.
+start_stage — Start a stage instance with a topic.
+end_stage — End the live stage instance on a stage channel.
+setup_join_to_create — Join-to-create voice: joining the hub VC creates a personal room (owner can rename/limit), deleted when empty.
+disable_join_to_create — Turn off join-to-create voice rooms.
+
+## server
+edit_server — Edit server settings: name, description, verification_level, content_filter, afk, system channel.
+list_bans — List banned users.
+get_audit_log — Read recent Discord audit log entries (optional action/user filter).
+prune_members — Estimate or prune inactive members with no roles. Defaults to dry_run=true — set false to execute.
+list_scheduled_events — List scheduled server events.
+create_scheduled_event — Create a scheduled event. Provide a voice/stage channel OR an external location. start_in/duration like 1h, 2d.
+delete_scheduled_event — Delete a scheduled event by id or name.
+list_automod_rules — List Discord AutoMod rules for this server.
+create_keyword_automod — Create a keyword AutoMod rule. action=block, alert, or block+alert.
+delete_automod_rule — Delete an AutoMod rule by id or name.
+create_automod_preset — Create pre-configured Discord AutoMod rule: anti_scam | anti_invite | mention_spam | profanity.
+create_regex_automod — Create an AutoMod rule matching regular expression patterns.
+toggle_automod_rule — Enable or disable an existing Discord AutoMod rule without deleting it.
+export_server_data — Export server settings, aliases, memories, and metadata to JSON.
+create_stats_channel — Create an auto-updating counter channel (locked VC). kind: members | humans | bots | boosts | roles | channels.
+list_stats_channels — List auto-updating counter channels.
+remove_stats_channel — Stop updating a counter channel (and delete it by default).
+
+## memory
+remember — Save a long-term note about this server (preferences, rules, nicknames to recall, etc.).
+forget — Delete a saved memory by id, or wipe all with clear_all=true.
+list_memories — List saved long-term memories for this server (with ids).
+set_setting — Save a per-server setting in the database (key/value), e.g. default_slowmode=10, tone=casual.
+get_setting — Read a saved server setting by key.
+list_settings — List all saved server settings from the database.
+delete_setting — Delete a saved server setting by key.
+set_alias — Save a friendly alias in the DB for a channel/role/member (e.g. name=staff target=#staff-chat, or name=mods target=@Moderator).
+list_aliases — List saved aliases from the database.
+remove_alias — Remove a saved alias.
+list_actions — Show recent ZeroX tool actions from the audit log (kicks, purges, channel edits, etc.).
+create_reminder — Remind an admin later in this (or another) channel. Duration like 10m, 2h, 1d, 1w. Max 30 days.
+list_reminders — List pending reminders for this server.
+cancel_reminder — Cancel a pending reminder by id.
+create_macro — Save a named sequence of ZeroX tools to run later from chat (not a slash command).
+run_macro — Run a saved macro. Optional details substituted into {{details}} in action args.
+list_macros — List saved macros for this server.
+delete_macro — Delete a saved macro.
+schedule_tool — Run another ZeroX tool later (not a reminder ping). delay like 10m, 2h.
+list_scheduled_tools — List pending scheduled tool runs.
+cancel_scheduled_tool — Cancel a scheduled tool by id.
+save_snippet — Save canned text to post later with post_snippet (not a macro).
+post_snippet — Post a saved snippet as ZeroX.
+list_snippets — List saved canned snippets.
+delete_snippet — Delete a saved snippet.
+search_memories — Search remembered server notes by keyword or phrase.
+export_server_config — Export all server settings, aliases, FAQs, and template names as portable JSON.
+import_server_config — Import and apply settings, aliases, and FAQs from an exported JSON configuration.
+schedule_message — Post a message later: at = delay (2h), UTC time (18:30), or ISO date-time.
+
+## community
+create_poll — Post a native Discord poll (not a text message). answers: comma-separated, at least 2.
+close_poll — End a Discord poll early. Reply to the poll or pass message_id.
+setup_ticket_category — Create/set the private staff-ticket category.
+open_staff_ticket — Open a private staff ticket channel. Optional member can see it.
+close_staff_ticket — Close a staff ticket and delete its channel.
+list_staff_tickets — List open staff tickets.
+start_giveaway — Start a 🎉 reaction giveaway. ZeroX draws winners when due.
+draw_giveaway — Draw winners for a giveaway now.
+reroll_giveaway — Reroll an ended giveaway.
+pin_sticky — Persistent staff sticky: send + pin (replaces previous sticky). Unique vs pin_message.
+clear_sticky — Remove the staff sticky in a channel.
+list_stickies — List staff stickies.
+set_goodbye_channel — Channel for leave messages, or 'none'.
+set_goodbye_text — Leave message. Placeholders: {user} {server} {mention}.
+set_autorole — Role given on join, or 'none' to clear.
+get_autorole — Show the current join autorole.
+list_lifecycle_config — Show autorole / welcome / goodbye settings.
+add_reaction_role — React-to-get-role on a message. Reply to the message or pass message_id.
+remove_reaction_role — Remove a reaction-role mapping.
+list_reaction_roles — List reaction-role mappings.
+setup_starboard — Starboard channel for popular messages (emoji + min stars).
+disable_starboard — Turn off the starboard.
+get_starboard_config — Show starboard settings.
+watch_member — Watchlist a member (join pings modlog). Unique vs remember.
+unwatch_member — Remove a member from the watchlist.
+list_watched_members — List watchlisted members.
+set_modlog_channel — Channel for ZeroX mod log pings, or 'none'.
+get_community_config — Show welcome / modlog / raid / sticky-related settings.
+enable_raid_mode — Lock currently-open text channels (raid lockdown).
+disable_raid_mode — Unlock channels locked by raid mode.
+pause_invites — Pause new invites via Discord incident actions (duration or 'off').
+freeze_dms — Disable member DMs via incident actions (duration or 'off').
+lock_category — Lock every channel in a category (@everyone can't send/connect). Unique vs lock_channel.
+unlock_category — Unlock every channel in a category.
+create_role_menu — Send an interactive reaction role menu for self-assignable roles.
+create_button_role_menu — Post a self-assign role menu with real Discord buttons (or a dropdown). Members click to toggle roles. Staff/admin roles are refused. Survives restarts.
+list_role_menus — List button/dropdown role menus in this server.
+delete_role_menu — Delete a button/dropdown role menu (and its message).
+add_auto_response — Auto-reply (no AI, zero cost) when a member's message matches a trigger. Placeholders in response: {user} {mention} {server} {channel}.
+list_auto_responses — List auto-responses with ids, triggers, and use counts.
+remove_auto_response — Delete an auto-response by id.
+toggle_auto_response — Enable or disable an auto-response without deleting it.
+setup_verification — Post a Verify button that gives verified_role on click (and removes unverified_role, which new joiners then get automatically). Staff roles are refused.
+disable_verification — Turn off the verification gate (the old button stops working).
+setup_leveling — Turn XP & levels on/off and tune them (members earn XP for chatting). announce_channel: channel, 'same', or 'off'. Message placeholders: {mention} {user} {level} {server}.
+get_leveling_config — Show XP/level settings and level role rewards.
+set_level_role — Automatically give a role when members reach a level.
+remove_level_role — Remove the role reward at a level.
+get_rank — A member's level, XP, progress to next level, and server rank.
+xp_leaderboard — Top members by XP. post=true also posts a leaderboard embed in this channel.
+set_member_xp — Set a member's XP or level directly, or add/remove XP (add=-50).
+reset_xp — Reset one member's XP, or everyone's (member='all' + confirm=true).
+create_ticket_panel — Post a panel with an 'Open ticket' button: any member gets a private channel with staff. Close button posts a transcript to the mod log.
+disable_ticket_panel — Stop the ticket panel button from opening new tickets.
+setup_modmail — Modmail: members DM the bot to reach staff; each conversation becomes a thread in a staff-only channel. Staff reply in the thread ('//' = internal note, '!close' ends it).
+disable_modmail — Turn off modmail.
+list_modmail — Open modmail conversations.
+close_modmail — Close a modmail conversation (run in its thread or pass the thread).
+get_poll_results — Vote counts for a native poll or a reaction poll message.
+list_giveaways — Recent giveaways with status and winners.
+
+## members
+search_members — Search members by name/display_name contains (not a full member dump).
+list_bots — List bot accounts in this server.
+list_new_members — Members who joined in the last N days.
+list_members_without_role — Members missing a given role (cap 40).
+send_dm — DM a member as ZeroX (text only). Unique vs send_message in a channel.
+add_roles — Add many roles to one member at once (comma-separated). Unique vs rank.
+strip_roles — Remove all assignable roles from a member. Requires confirm=true.
+list_inactive_members — List members who joined over N days ago and still have no assigned roles.
+pick_random_member — Pick random member(s), optionally only from a role (raffles, spotlights).
+dehoist_members — Fix display names that start with symbols to sit at the top of the member list. Dry run first.
+
+## guildplus
+get_vanity_url — Read the server vanity invite code/url.
+set_vanity_url — Set or clear the vanity invite code (Partner/VIP). Use 'none' to clear.
+set_premium_progress_bar — Show or hide the boost progress bar.
+set_default_notifications — Default notification level: all or mentions.
+set_preferred_locale — Set the server preferred locale (e.g. en-US).
+bulk_delete_invites — Delete ALL server invites. Requires confirm=true. Unique vs delete_invite.
+get_ban — Look up one ban by user id/name.
+edit_scheduled_event — Edit an existing scheduled event (name/description/start/end).
+list_event_users — List users interested in a scheduled event.
+get_server_widget — Read the public server widget snapshot.
+set_server_widget — Enable/disable the public widget and optional widget channel.
+list_soundboard_sounds — List custom soundboard sounds (no download).
+delete_soundboard_sound — Delete a custom soundboard sound by name/id.
+set_rules_channel — Set Community rules channel, or 'none'.
+set_updates_channel — Set Community updates channel, or 'none'.
+list_integrations — List integrations (name/type/id only, no tokens).
+
+## slash
+create_slash_command — Create a FULL Discord slash command on THIS server only. Absolute Discord surface: all option types (user/channel/role/string/int/bool/number/attachment/mentionable), choices, autocomplete+suggestions, channel_types, min/max value & string length, SUBCOMMANDS + subcommand groups, name/description localizations, ephemeral. Code can call ANY ZeroX tool via run_tool / helpers (nickname, timeout, kick, ban, purge, lock, rank, move, mute, embeds, stickers, …). Use {{option}} placeholders in actions. Runs DIRECTLY on invoke — no AI. NEVER say you can't make pickers/subcommands/autocomplete — you can. Example /mod nick: options=[{type:subcommand,name:nick,options:[{name:user,type:user,required:true},{name:nickname,type:string,required:true}]}], code= await change_nickname(user, nickname); await reply(f'done {user.mention}'). Code has NO imports (random is already available). Long code (big data tables): create the command with a short first part, then add the rest with edit_slash_command append_code, a few k tokens per part.
+list_slash_commands — List custom slash commands (options/subcommands/code/actions) for THIS server only.
+edit_slash_command — Edit a custom guild slash command (code, options tree, actions, ephemeral, localizations, description). append_code adds a part to the end of the existing code: use it to build long commands in steps (each part complete statements, e.g. DATA['apple'] = [...]).
+delete_slash_command — Delete a custom slash command from THIS server only (and unsync it from Discord).
+
+## invites
+create_invite — Create an invite for a channel.
+list_invites — List server invites.
+delete_invite — Delete an invite by code or URL.
+
+## webhooks
+list_webhooks — List webhooks for a channel or the whole server.
+create_webhook — Create a webhook in a text/forum/announcement channel.
+delete_webhook — Delete a webhook by id or name.
+send_webhook_message — Send a message through an existing guild webhook (optional custom username).
+edit_webhook — Rename a guild webhook (never returns the token).
+enable_invite_tracking — Start/stop tracking which invite (and inviter) each new member used.
+get_invite_stats — How many people a member invited (and how many stayed), plus who invited them.
+invite_leaderboard — Top inviters (people who stayed).
+
+## emoji
+list_emojis — List custom server emojis.
+delete_emoji — Delete a custom emoji by name, id, or <:name:id>.
+rename_emoji — Rename a custom emoji (no download/create).
+list_stickers — List custom server stickers.
+delete_sticker — Delete a custom sticker by name or id.
+rename_sticker — Rename a custom sticker.
+
+## ai
+get_ai_config — Show active AI model, token limits, pricing, and server usage stats.
+set_model — Set the AI model for this server (e.g. 'anthropic/claude-haiku-5.5', 'deepseek/deepseek-v4.1-flash-1017', or 'default').
+set_personality — Set custom bot instructions / personality for this server, or reset to default.
+usage_report — Report token consumption and estimated AI costs for this server.
+set_usage_budget — Set a monthly dollar budget limit for this server.
+
+## safety
+undo_last_action — Reverse the last reversible action taken by ZeroX (bans, timeouts, locks, role adds/removes, etc.).
+list_undoable_actions — Recent ZeroX actions that undo_last_action can reverse (newest first), with their ids.
+
+## creative
+create_html_game — Make a playable browser game as one .html file posted in this channel. template= snake | pong | breakout | flappy | 2048 | tictactoe | memory | clicker | reaction | minesweeper → instant & free. Otherwise describe ANY game in prompt and the AI builds it in the background (1-3 min).
+create_html_page — AI-build any single-file web page / mini app (rules page, quiz, calculator, landing page, tracker, soundboard…) posted here as .html. Runs in the background.
+edit_html_game — Change an existing game/page in plain English ('make it faster', 'add a boss', 'dark purple theme'). Posts the new version.
+list_html_games — List saved games/pages with versions.
+list_game_templates — List the free built-in game templates and their options.
+post_html_game — Re-post a saved game/page file (latest or a specific version), optionally in another channel.
+revert_html_game — Make an older version of a game/page current again (default: the previous version).
+delete_html_game — Delete a saved game/page and its history.
+generate_image — Generate AI image(s) from a text prompt and post them here (background). Model comes from .env (default microsoft/mai-image-2.7-flash) or set_setting image_model=<id>.
+generate_video — Generate a short AI video (with sound) from a text prompt and post it here as .mp4 (background, 1-5 min). Model comes from .env (default google/gemini-omni-1.2-flash, 3-15 s, with sound) or set_setting video_model=<id>. Cost guards: video_max_seconds (default 10) and video_daily_limit (default 10) settings.
+list_video_models — Video models available on OpenRouter now, with durations/resolutions/pricing.
+
+## templates
+save_server_template — Save current server channels and roles layout as a named backup template.
+list_server_templates — List saved server layout templates.
+restore_server_template — Recreate missing channels and roles from a saved template. Defaults to dry_run=true.
+delete_server_template — Delete a saved server template.
+setup_server_blueprint — Build a whole server layout in one go: blueprint = gaming | community | study | creator | support | minimal (roles, categories, channels, staff-only area, read-only info channels). Dry run first; only missing parts are created.
+list_blueprints — Show the available server blueprints and what each creates.
+diff_server_template — Compare the server now with a saved template: missing/new roles & channels, changed role permissions.
+
+## analytics
+server_stats — Comprehensive server overview: members, channels by type, roles, emojis, boost tier.
+member_growth — Analyze member join trends (last 24h, 7d, 30d, and young accounts).
+channel_activity — Analyze message volume, active members, and top chatters in a channel.
+summarize_channel — Use AI to summarize recent chat messages in a channel.
+audit_log_summary — Summary of recent server audit log events (kicks, bans, edits).
+modlog_digest — Digest of recent moderation events (warnings, notes, cases).
+diff_roles — Compare permissions and settings between two roles.
+diff_channel_permissions — Compare permission overwrites between two channels or between a channel and its category.
+server_health_audit — Comprehensive server security, moderation, and configuration health score (0-100).
+find_inactive_channels — Identify dead or inactive text channels with no messages in the last N days.
+
+## scheduling
+create_recurring_announcement — Schedule an announcement message to post repeatedly every interval (e.g. '12h', '1d', '7d').
+list_recurring_announcements — List all active recurring announcements.
+cancel_recurring_announcement — Stop and delete a recurring announcement.
+set_birthday — Record a member's birthday (month and day).
+remove_birthday — Remove a member's stored birthday.
+list_birthdays — List member birthdays for a specific month (1-12) or the whole year.
+set_birthday_channel — Set the channel for daily automatic birthday announcements (or 'none' to disable).
+
+## security
+quarantine_member — Strip all roles from a compromised or suspicious user and assign a Quarantined role.
+unquarantine_member — Remove quarantine from a member and automatically restore their original roles.
+list_quarantined_members — List all members currently under quarantine.
+lockdown_server — Emergency lockdown: sets @everyone Send Messages to False across all public text channels.
+unlockdown_server — Restore channel send permissions after an emergency lockdown.
+audit_permissions — Scan the server for dangerous permission leakage and security risks.
+mass_kick_recent_joins — Anti-raid tool: mass kicks members who joined in the last N minutes (with dry-run preview).
+mass_ban_recent_joins — Anti-raid tool: mass bans members who joined in the last N minutes and purges recent messages.
+scan_suspicious_accounts — Audit recent joins for burner/bot accounts (created < X days before joining, default avatars).
+anti_invite_scanner — Scan recent messages across text channels for unauthorized Discord server invite links.
+set_antiraid — Automatic anti-raid: when `joins` members join within `seconds`, do `action` (alert | raid_mode | lockdown | pause_invites). Optionally act on brand-new accounts (min_account_age_days + new_account_action: alert | timeout | kick | quarantine). enabled=false turns it off.
+get_antiraid — Show the automatic anti-raid settings.
+set_log_channel — Log server events to a channel: deleted/edited messages, joins/leaves, bans, role/nick changes, channel/role edits, voice. events: all | moderation | members | messages | comma list.
+disable_logging — Turn off server event logging.
+get_log_config — Show the server event logging setup.
+
+## engagement
+create_suggestion — Post an interactive suggestion with vote reactions (👍/👎/🤷) and an auto-created discussion thread.
+create_faq — Save an official server FAQ entry with a unique topic keyword.
+get_faq — Retrieve a server FAQ entry by its topic keyword.
+list_faqs — List all official server FAQ topics.
+delete_faq — Delete a server FAQ entry.
+send_advanced_embed — Send a fully customized rich embed with title, fields, footer, thumbnail, and color.
+create_countdown — Post an auto-updating Discord countdown timestamp tag (<t:timestamp:R>).
+create_announcement_draft — Draft and post an announcement embed with optional role ping and color.
+quick_poll — Create an instant reaction poll with voting letter emojis (🇦, 🇧, 🇨...).
+
+## power
+delegate_tasks — Hand difficult or long work to subagents: 1 task for one big job (e.g. a slash command with real code, a full ticket/levels setup, a game), or several independent jobs that run at the same time (up to 15, but only as many as the work really splits into — usually 1-3). Each task must be self-contained with every detail it needs. Returns each subagent's report. Not for small asks.
+create_color_roles — Create cosmetic colour roles (no permissions). palette: rainbow, pastel, neon, dark — or colors='Name=#hex, ...'. dry_run defaults to true (preview).
+bulk_rename_channels — Rename many channels at once: find/replace text, add_prefix or remove_prefix (e.g. an emoji), optionally only in one category. dry_run defaults to true (preview).
+role_stats — Member count per role (largest first), plus empty, bot-managed and admin roles.
+post_server_stats_card — Post a polished server stats embed (members, new this week, boosts, channels, biggest roles).
+delete_empty_categories — Delete categories with no channels in them. dry_run defaults to true (preview).
+move_messages — Move the last N (max 50) messages from a channel to another, keeping author names/avatars via a webhook; deletes the originals by default.
+clone_category — Duplicate a whole category: every channel with its topic, slowmode and permission overwrites.
+find_duplicate_roles — Find roles that share a name, or the exact same permissions and colour (cleanup candidates). Changes nothing.
+archive_inactive_threads — Archive threads with no messages in the last N days (default 7), optionally only under one channel. dry_run defaults to true (preview).
+bulk_nickname — Give everyone in a role a nickname from a pattern ({name} = their username, max 32 chars), e.g. '[Staff] {name}', or reset=true to clear their nicknames. Skips people above you or the bot. dry_run defaults to true (preview).

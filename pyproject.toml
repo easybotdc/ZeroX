@@ -1,0 +1,25 @@
+[project]
+name = "zerox"
+version = "1.0.0"
+description = "Self-hosted Discord bot: Urchin moderation/utility/games + MimicBot's AI server manager (py-cord + OpenRouter)."
+requires-python = ">=3.10"
+license = { text = "MIT" }
+dependencies = [
+    "py-cord>=2.6.0,<3",
+    "aiohttp>=3.9.0,<4",
+    "python-dotenv>=1.0.0,<2",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff>=0.6"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+extend-exclude = [".venv"]
+
+[tool.ruff.lint]
+select = ["E9", "F", "B006", "B008", "PLE", "RUF006"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
