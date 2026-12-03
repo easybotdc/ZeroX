@@ -208,6 +208,84 @@ class ReactionView(discord.ui.View):
         )
 
 
+WORDLE_WORDS = [
+    "apple", "beach", "brain", "bread", "chair", "chess", "cloud", "crane", "dance", "dream", "eagle", "earth",
+    "flame", "fruit", "ghost", "giant", "grape", "heart", "honey", "house", "juice", "knife", "laser", "lemon",
+    "light", "magic", "mango", "music", "night", "ocean", "panda", "piano", "pilot", "pixel", "plant", "pizza",
+    "queen", "radio", "river", "robot", "rhyme", "salad", "shark", "sheep", "skate", "smile", "snake", "space",
+    "spoon", "storm", "sugar", "table", "tiger", "toast", "tower", "train", "water", "whale", "world", "zebra",
+    "crown", "flute", "glove", "horse", "ninja", "candy", "coral", "frost", "lunar", "orbit", "quest", "sword",
+]
+
+
+def wordle_score(guess: str, answer: str) -> str:
+    """🟩 right letter right spot, 🟨 in the word elsewhere, ⬛ not in the word (handles repeated letters)."""
+    result = ["⬛"] * 5
+    left: dict[str, int] = {}
+    for i, (g, a) in enumerate(zip(guess, answer)):
+        if g == a:
+            result[i] = "🟩"
+        else:
+            left[a] = left.get(a, 0) + 1
+    for i, g in enumerate(guess):
+        if result[i] != "🟩" and left.get(g, 0) > 0:
+            result[i] = "🟨"
+            left[g] -= 1
+    return "".join(result)
+
+
+class HigherLowerView(discord.ui.View):
+    def __init__(self, player: discord.abc.User):
+        super().__init__(timeout=60)
+        self.player = player
+        self.current = random.randint(1, 100)
+        self.streak = 0
+        self.message: discord.Message | None = None
+
+    def text(self, note: str = "") -> str:
+        return (f"{note}\n" if note else "") + f"🔢 The number is **{self.current}**. Is the next one higher or lower? (1–100)\nStreak: **{self.streak}**"
+
+    async def interaction_check(self, interaction: discord.Interaction) -> bool:
+        if interaction.user.id != self.player.id:
+            await interaction.response.send_message("Start your own game with `!higherlower` 🙂", ephemeral=True)
+            return False
+        return True
+
+    async def _guess(self, interaction: discord.Interaction, higher: bool) -> None:
+        nxt = random.randint(1, 100)
+        while nxt == self.current:
+            nxt = random.randint(1, 100)
+        right = (nxt > self.current) == higher
+        if right:
+            self.streak += 1
+            self.current = nxt
+            await interaction.response.edit_message(content=self.text(f"✅ It was **{nxt}**!"), view=self)
+            return
+        for item in self.children:
+            item.disabled = True
+        self.stop()
+        await interaction.response.edit_message(
+            content=f"❌ It was **{nxt}**. Game over with a streak of **{self.streak}**.", view=self
+        )
+
+    @discord.ui.button(label="Higher", style=discord.ButtonStyle.success, emoji="⬆️")
+    async def higher(self, button: discord.ui.Button, interaction: discord.Interaction) -> None:
+        await self._guess(interaction, True)
+
+    @discord.ui.button(label="Lower", style=discord.ButtonStyle.danger, emoji="⬇️")
+    async def lower(self, button: discord.ui.Button, interaction: discord.Interaction) -> None:
+        await self._guess(interaction, False)
+
+    async def on_timeout(self) -> None:
+        for item in self.children:
+            item.disabled = True
+        if self.message:
+            try:
+                await self.message.edit(content=f"⏰ Time's up! Final streak: **{self.streak}**.", view=self)
+            except discord.HTTPException:
+                pass
+
+
 class Arcade(commands.Cog):
     def __init__(self, bot: commands.Bot) -> None:
         self.bot = bot
@@ -573,6 +651,44 @@ class Arcade(commands.Cog):
         await ctx.send(embed=e, allowed_mentions=discord.AllowedMentions.none())
 
     # ---------------- More games & lookups ----------------
+
+    @commands.command(name="wordle", description="Guess the 5-letter word in 6 tries.")
+    @has_tier(TIER_MEMBER)
+    async def wordle(self, ctx: commands.Context) -> None:
+        if not self._claim(ctx.channel.id):
+            await ctx.send("A game is already running here.")
+            return
+        try:
+            answer = random.choice(WORDLE_WORDS)
+            board: list[str] = []
+            await ctx.send(f"🟩 **Wordle!** {ctx.author.mention}, guess the 5-letter word — type your guesses here (6 tries, 5 min).")
+            for attempt in range(6):
+                try:
+                    msg = await self.bot.wait_for(
+                        "message",
+                        check=lambda m: m.channel.id == ctx.channel.id and m.author.id == ctx.author.id
+                        and len(m.content.strip()) == 5 and m.content.strip().isalpha(),
+                        timeout=300,
+                    )
+                except asyncio.TimeoutError:
+                    await ctx.send(f"⏰ Out of time! The word was **{answer}**.")
+                    return
+                guess = msg.content.strip().lower()
+                board.append(f"{wordle_score(guess, answer)}  `{guess.upper()}`")
+                if guess == answer:
+                    await ctx.send("\n".join(board) + f"\n🎉 Got it in **{attempt + 1}/6**!")
+                    return
+                await ctx.send("\n".join(board) + f"\n{5 - attempt} tries left.")
+            await ctx.send(f"💀 Out of tries! The word was **{answer}**.")
+        finally:
+            self._busy.discard(ctx.channel.id)
+
+    @commands.command(name="higherlower", aliases=["hl"], description="Higher or lower? Build the longest streak.")
+    @has_tier(TIER_MEMBER)
+    async def higherlower(self, ctx: commands.Context) -> None:
+        view = HigherLowerView(ctx.author)
+        view.message = await ctx.send(view.text(), view=view)
+
 
     @commands.command(name="mathrace", aliases=["mr"], description="Math race: first to solve the sum wins.")
     @has_tier(TIER_MEMBER)

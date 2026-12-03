@@ -99,6 +99,11 @@ COGS = [
     "cogs.help",
     "cogs.ai",
     "cogs.arcade",
+    "cogs.economy",
+    "cogs.apps",
+    "cogs.levels_admin",
+    "cogs.applications",
+    "cogs.community",
 ]
 
 

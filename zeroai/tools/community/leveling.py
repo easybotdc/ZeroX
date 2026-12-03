@@ -67,8 +67,10 @@ async def setup_leveling(
     cfg["enabled"] = bool(on)
     if announce_channel is not None:
         raw = str(announce_channel).strip().lower()
-        if raw in {"off", "none", "disable", "dm"}:
+        if raw in {"off", "none", "disable"}:
             cfg["announce"] = "off"
+        elif raw in {"dm", "dms", "direct"}:
+            cfg["announce"] = "dm"
         elif raw in {"same", "here", "current"}:
             cfg["announce"] = "same"
         else:
@@ -279,10 +281,22 @@ async def on_message_xp(message: discord.Message, cfg: dict[str, Any]) -> None:
         return
     if str(message.channel.id) in (cfg.get("ignore") or []):
         return
+    no_xp_roles = set(cfg.get("ignore_roles") or [])
+    if no_xp_roles and any(str(r.id) in no_xp_roles for r in member.roles):
+        return
+    # XP boosters (Arcane-style): best role multiplier × channel multiplier
+    boosts = cfg.get("boosts") or {}
+    mult = 1.0
+    role_mults = [float(boosts[str(r.id)]) for r in member.roles if str(r.id) in boosts]
+    if role_mults:
+        mult *= max(role_mults)
+    if str(message.channel.id) in boosts:
+        mult *= float(boosts[str(message.channel.id)])
     base = int(cfg.get("xp") or 20)
-    row = await db.a_add_xp(
-        guild.id, member.id, random.randint(int(base * 0.75), int(base * 1.25)), min_interval=float(cfg.get("cooldown", 60))
-    )
+    gain = int(random.randint(int(base * 0.75), int(base * 1.25)) * mult)
+    if gain <= 0:
+        return
+    row = await db.a_add_xp(guild.id, member.id, gain, min_interval=float(cfg.get("cooldown", 60)))
     if row is None:
         return
     new_level = level_from_xp(int(row["xp"]))
@@ -314,12 +328,18 @@ async def on_message_xp(message: discord.Message, cfg: dict[str, Any]) -> None:
     where = cfg.get("announce", "same")
     if where == "off":
         return
-    ch = message.channel if where == "same" else guild.get_channel(int(where)) if str(where).isdigit() else None
-    if ch is None or not hasattr(ch, "send"):
-        return
     text = (cfg.get("message") or DEFAULT_MESSAGE).replace("{mention}", member.mention).replace(
         "{user}", member.display_name
     ).replace("{level}", str(new_level)).replace("{server}", guild.name)
+    if where == "dm":
+        try:
+            await member.send(text[:2000])
+        except discord.HTTPException:
+            pass
+        return
+    ch = message.channel if where == "same" else guild.get_channel(int(where)) if str(where).isdigit() else None
+    if ch is None or not hasattr(ch, "send"):
+        return
     try:
         await ch.send(text[:2000], allowed_mentions=discord.AllowedMentions(users=True, roles=False, everyone=False))
     except discord.HTTPException:

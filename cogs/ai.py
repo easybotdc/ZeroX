@@ -287,6 +287,8 @@ class AI(commands.Cog, name="AI"):
         if self.bot.user is None or not self._ready_once:
             return
         if message.guild is None:
+            if message.author.id in getattr(self.bot, "dm_sessions", ()):
+                return  # they're answering application questions, not writing to modmail
             # DMs → modmail (if a shared server has it set up); the AI never answers DMs
             from zeroai.tools.community.modmail import handle_dm
 

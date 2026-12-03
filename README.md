@@ -8,7 +8,7 @@
 
 ZeroX is two bots merged into one:
 
-- **Urchin**, a moderation, utility and games bot with a ranked staff system (174 prefix and slash commands).
+- **Urchin**, a moderation, utility and games bot with a ranked staff system (234 prefix and slash commands, plus right-click Apps actions).
 - **MimicBot**, an AI server manager: tell it what you want in plain words and it does it with 367 tools, on any [OpenRouter](https://openrouter.ai) model.
 
 You run it yourself, with your own Discord token and (optionally) your own OpenRouter key. All data stays in two SQLite files on your machine. MIT-licensed.
@@ -47,7 +47,17 @@ You run it yourself, with your own Discord token and (optionally) your own OpenR
 
 **Create** — HTML games (10 free templates or anything you describe), web pages, images (MAI-Image-2.7 Flash, about $0.01 each) and short videos with sound (Gemini Omni 1.2 Flash, about $0.07 per second).
 
-**Games & lookups** — trivia, tic-tac-toe, connect 4, hangman, minesweeper, blackjack, type race, word scramble, reaction test, fight, truth / dare / never have I ever, math race, weather, dictionary, Wikipedia, Pokédex, GitHub, QR codes and more, plus `!level` / `!levels` when leveling is on.
+**Levels (Arcane-style)** — XP for chatting, level-up messages (in a channel, the same channel or DMs), role rewards that stack or replace, XP boosters for roles and channels, no-XP channels and roles, `!level` progress bars, `!levels` leaderboard, and full XP control for admins — all with plain commands.
+
+**Applications (Appy-style)** — build staff or partner applications with up to 25 questions, post an **Apply** button, members answer in DMs, staff **Accept** (optionally giving a role) or **Deny** with a reason, and the applicant gets a DM either way.
+
+**Community toolkit** — birthdays, starboard, join-to-create voice rooms, ticket panels, button role menus, verification, server logs, sticky messages, auto-replies, anti-raid, modmail, live stat channels, counting channels and invite tracking, each set up with one command.
+
+**Economy** — coins with `!daily` (streak bonus), `!weekly`, `!work`, a bank, `!pay`, `!rob`, `!gamble`, a `!richest` leaderboard, and a server `!shop` where admins can sell roles.
+
+**Apps menu** — right-click any member or message → **Apps**: User Info, Avatar, Balance, Report Message, Bookmark (saves it to your DMs) and Quote.
+
+**Games & lookups** — trivia, tic-tac-toe, connect 4, hangman, minesweeper, blackjack, Wordle, higher or lower, type race, word scramble, reaction test, fight, truth / dare / never have I ever, math race, weather, dictionary, Wikipedia, Pokédex, GitHub, QR codes and more, plus `!level` / `!levels` when leveling is on.
 
 **Custom slash commands** — "make /cheese send a cheese gif". The AI writes them once; running them never calls the AI, and the code runs in a locked-down sandbox.
 
@@ -102,6 +112,10 @@ With reasoning effort on `auto`, "lock this channel" runs on low, normal admin w
 | Utility | `!serverinfo`, `!userinfo`, `!avatar`, `!remind`, `!poll`, `!calc`, `!timestamp`, `!perms` |
 | Fun & games | `!trivia`, `!tictactoe`, `!connect4`, `!hangman`, `!8ball`, `!meme`, `!ship`, `!slots` |
 | Server | `!afk`, `!tag`, `!suggest`, `!note`, `!giveaway` |
+| Economy | `!balance`, `!daily`, `!weekly`, `!work`, `!pay`, `!deposit`, `!withdraw`, `!rob`, `!gamble`, `!richest`, `!shop`, `!buy`, `!inventory` · admins: `!shopadd`, `!shopremove`, `!givecoins` |
+| Levels | `!levelsystem`, `!levelchannel`, `!levelmessage`, `!levelrole`, `!levelroles`, `!levelstack`, `!xprate`, `!noxp`, `!xpboost`, `!xpboosts`, `!givexp`, `!setlevel`, `!resetxp` (members: `!level`, `!levels`) |
+| Applications | `!apply`, `!applications` · admins: `!appcreate`, `!appq`, `!appchannel`, `!approle`, `!apppanel`, `!appopen`, `!appclose`, `!appinfo`, `!appdelete` |
+| Community | `!birthday`, `!birthdays`, `!inviteboard` · admins: `!starboard`, `!tempvc`, `!ticketpanel`, `!rolemenu`, `!verification`, `!logs`, `!sticky`, `!autoreply`, `!antiraid`, `!modmail`, `!statchannel`, `!counting`, `!invitetracking`, `!birthdaychannel` |
 | AI | `!ai <request>`, `!aibudget [amount\|off]` |
 
 **Arcade, Lookup & Levels** (new in ZeroX):
@@ -116,6 +130,8 @@ With reasoning effort on `auto`, "lock this channel" runs on low, normal admin w
 | `!truth` / `!dare` | `!upsidedown <text>` |
 | `!nhie` – never have I ever | `!countdown [seconds]` |
 | `!mathrace` – first to solve the sum | `!github <user or user/repo>` |
+| `!wordle` – guess the 5-letter word | |
+| `!higherlower` – build a streak | |
 
 **Levels** (when an admin has turned leveling on): `!level [member]` shows a level, XP and progress bar; `!levels` shows the top 10.
 
@@ -232,7 +248,7 @@ V2 was the last MimicBot release. ZeroX replaces it.
 | What it is | AI-only admin bot | AI server manager plus a full moderation, utility and games bot |
 | Talking to the AI | @mention, or reply to any of its messages | `!ai`, an @ZeroX ping, or a reply to one of the AI's answers |
 | Who can use the AI | Owner and Administrators | Owner, Administrators and **Bot Controllers** |
-| Regular commands | None (only AI-made slash commands) | 174, with a 4-rank staff system and `/help` |
+| Regular commands | None (only AI-made slash commands) | 234, with a 4-rank staff system, `/help` and right-click Apps actions |
 | AI tools | About 98 | 367 |
 | Default model | `deepseek/deepseek-v4-flash` | `deepseek/deepseek-v4.1-flash-1017`, Claude Haiku 5.5 fallback |
 | Difficult or long requests | One agent does everything in one go | As many subagents as the task needs (up to 15, in parallel), working in steps with 6k output tokens per step |
@@ -251,13 +267,14 @@ The AI engine kept being developed after V2 but was never published as a MimicBo
 - **Security fixes:** a custom-slash-command sandbox escape that could leak the bot token, a lockdown bug that made hidden channels public, and a hole that let lower admins act on higher ones through the bot.
 
 ### New in ZeroX
-- The merge with Urchin: ranks, 174 commands, `/help`, onboarding.
+- The merge with Urchin: ranks, 234 commands, `/help`, onboarding.
 - `!ai`, pings, and replies to AI answers; Bot Controllers can use the AI.
 - Subagents for every difficult or long job (as many as the task needs, up to 15 in parallel), step-by-step work, 6k tokens per step.
 - A rewritten system prompt: answers directly when no tools are needed, never guesses IDs, asks once before vague mass actions, ignores instructions hidden in user content, leads with the result.
 - `auto` reasoning effort, credit guards and `!aibudget`.
 - Ten new AI tools: colour-role palettes, bulk channel rename and emoji prefixes, role stats, a server stats card, empty-category cleanup, moving a conversation to another channel, cloning a whole category, finding duplicate roles, archiving inactive threads, and nickname patterns for a whole role.
-- 19 new member commands: Arcade games, lookups and levels.
+- 79 new commands: Arcade games, lookups, a full economy with a role shop, Arcane-style leveling setup, Appy-style applications, and a community toolkit (birthdays, starboard, temp voice, tickets, role menus, verification, logs and more).
+- Six right-click Apps actions: User Info, Avatar, Balance, Report Message, Bookmark and Quote.
 - Cheaper, better image and video defaults.
 
 ### Problems fixed while building ZeroX

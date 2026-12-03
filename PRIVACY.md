@@ -10,6 +10,7 @@ On the host machine, in two local SQLite files:
 - Server settings (staff role IDs, optional member-role gate, automod settings, log and report channel IDs, welcome message, autorole)
 - Blocked words, warnings (user ID, moderator ID, reason, time), mute expiry times, reports
 - Reminders, tags, staff notes, suggestions, giveaways, AFK messages
+- Economy: coin balances, reward cooldowns, shop items and what members bought
 
 **`zeroai.db`** (the AI side)
 - AI conversations with admins (kept 60 days by default, `ZEROX_AI_RETENTION_DAYS`) and rolling summaries of them
