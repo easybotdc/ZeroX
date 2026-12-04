@@ -104,6 +104,12 @@ COGS = [
     "cogs.levels_admin",
     "cogs.applications",
     "cogs.community",
+    "cogs.safety",
+    "cogs.economy_plus",
+    "cogs.engagement",
+    "cogs.toolkit",
+    "cogs.music",
+    "cogs.ai_extras",
 ]
 
 
@@ -466,8 +472,10 @@ async def on_member_join(member: discord.Member):
         .replace("{server}", member.guild.name)
         .replace("{count}", str(member.guild.member_count or 0))
     )
+    cards = bot.get_cog("Engagement")
+    card = await cards.welcome_file(member) if cards else None
     try:
-        await channel.send(truncate(text, 2000))
+        await channel.send(truncate(text, 2000), file=card) if card else await channel.send(truncate(text, 2000))
     except discord.HTTPException:
         pass
 

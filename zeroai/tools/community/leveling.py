@@ -299,6 +299,11 @@ async def on_message_xp(message: discord.Message, cfg: dict[str, Any]) -> None:
     row = await db.a_add_xp(guild.id, member.id, gain, min_interval=float(cfg.get("cooldown", 60)))
     if row is None:
         return
+    await apply_level_up(guild, member, row, cfg, message.channel)
+
+
+async def apply_level_up(guild: discord.Guild, member: discord.Member, row: dict[str, Any], cfg: dict[str, Any], channel: Any) -> None:
+    """After an XP gain (chat or voice): store a new level, hand out role rewards and announce it."""
     new_level = level_from_xp(int(row["xp"]))
     if new_level <= int(row["level"]):
         return
@@ -337,7 +342,7 @@ async def on_message_xp(message: discord.Message, cfg: dict[str, Any]) -> None:
         except discord.HTTPException:
             pass
         return
-    ch = message.channel if where == "same" else guild.get_channel(int(where)) if str(where).isdigit() else None
+    ch = channel if where == "same" else guild.get_channel(int(where)) if str(where).isdigit() else None
     if ch is None or not hasattr(ch, "send"):
         return
     try:

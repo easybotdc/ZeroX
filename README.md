@@ -8,7 +8,7 @@
 
 ZeroX is two bots merged into one:
 
-- **Urchin**, a moderation, utility and games bot with a ranked staff system (234 prefix and slash commands, plus right-click Apps actions).
+- **Urchin**, a moderation, utility and games bot with a ranked staff system (284 prefix and slash commands, plus right-click Apps actions).
 - **MimicBot**, an AI server manager: tell it what you want in plain words and it does it with 367 tools, on any [OpenRouter](https://openrouter.ai) model.
 
 You run it yourself, with your own Discord token and (optionally) your own OpenRouter key. All data stays in two SQLite files on your machine. MIT-licensed.
@@ -55,7 +55,15 @@ You run it yourself, with your own Discord token and (optionally) your own OpenR
 
 **Economy** — coins with `!daily` (streak bonus), `!weekly`, `!work`, a bank, `!pay`, `!rob`, `!gamble`, a `!richest` leaderboard, and a server `!shop` where admins can sell roles.
 
-**Apps menu** — right-click any member or message → **Apps**: User Info, Avatar, Balance, Report Message, Bookmark (saves it to your DMs) and Quote.
+**Economy+** — `!fish` and `!hunt` (with tools that can break), `!crime`, crew `!heist`s, a `!casino` (coinflip, dice, roulette, slots), a daily `!lottery`, three daily `!quests` with a bonus, usable items (padlock vs robbers, lucky clover, energy drink, mystery box, XP potion), `!trade` between members, and `!pet`s that boost earnings when fed.
+
+**Safety** — `!tempban` with automatic unban, `!modlogs` (a member's whole record), extra AutoMod `!filter`s (spam bursts, mass mentions, caps, invites, links with an allow-list), `!antinuke` (stops mass deletes/bans by a rogue admin or bot), picture `!captcha` verification and ban `!appeals` by DM button.
+
+**Engagement** — `!rankcard` and welcome image cards, voice XP, weekly/monthly `!top` leaderboards (messages or voice), `!profile` with bio and `!rep`, `!timezone` and `!time`, events with Going/Maybe/Can't buttons and a reminder ping, and button giveaways with a required role and bonus entries.
+
+**Toolkit & music** — `!ticket close/claim/add/remove/rename`, an `!embedbuilder` form, `!convert` (units and currencies), `!timer`, server `!backup`s that restore missing roles and channels, YouTube/Twitch/Reddit/RSS `!notify` alerts, `!language it` for Italian help, and internet `!radio` or direct audio links in voice.
+
+**Apps menu** — right-click any member or message → **Apps**: User Info, Avatar, Balance, Report Message, Bookmark (saves it to your DMs), Quote, and for AI users Translate (AI) and TL;DR from here (AI).
 
 **Games & lookups** — trivia, tic-tac-toe, connect 4, hangman, minesweeper, blackjack, Wordle, higher or lower, type race, word scramble, reaction test, fight, truth / dare / never have I ever, math race, weather, dictionary, Wikipedia, Pokédex, GitHub, QR codes and more, plus `!level` / `!levels` when leveling is on.
 
@@ -116,7 +124,12 @@ With reasoning effort on `auto`, "lock this channel" runs on low, normal admin w
 | Levels | `!levelsystem`, `!levelchannel`, `!levelmessage`, `!levelrole`, `!levelroles`, `!levelstack`, `!xprate`, `!noxp`, `!xpboost`, `!xpboosts`, `!givexp`, `!setlevel`, `!resetxp` (members: `!level`, `!levels`) |
 | Applications | `!apply`, `!applications` · admins: `!appcreate`, `!appq`, `!appchannel`, `!approle`, `!apppanel`, `!appopen`, `!appclose`, `!appinfo`, `!appdelete` |
 | Community | `!birthday`, `!birthdays`, `!inviteboard` · admins: `!starboard`, `!tempvc`, `!ticketpanel`, `!rolemenu`, `!verification`, `!logs`, `!sticky`, `!autoreply`, `!antiraid`, `!modmail`, `!statchannel`, `!counting`, `!invitetracking`, `!birthdaychannel` |
-| AI | `!ai <request>`, `!aibudget [amount\|off]` |
+| Economy+ | `!fish`, `!hunt`, `!crime`, `!heist @user`, `!casino roulette red 500`, `!lottery buy 5`, `!quests`, `!itemshop`, `!buyitem`, `!use`, `!bag`, `!giveitem`, `!trade @user 2 padlock for 700`, `!pet adopt dog Rex` |
+| Safety | `!tempban @user 3d`, `!modlogs @user` · admins: `!filter`, `!captcha`, `!appeals` · controllers: `!antinuke` |
+| Engagement | `!rankcard`, `!profile`, `!bio`, `!rep`, `!top month voice`, `!serverstats`, `!timezone set Europe/Rome`, `!time`, `!events` · admins: `!rsvp create Movie night \| tomorrow 21:00`, `!gstart 1d 1 Nitro \| need @Level 10`, `!gend`, `!greroll`, `!voicexp`, `!welcomecard` |
+| Toolkit | `!ticket close`, `!convert 100 usd eur`, `!timer 25m` · admins: `!embedbuilder`, `!notify youtube @handle #videos`, `!language it` · controllers: `!backup` |
+| Music | `!radios lofi`, `!radio 2`, `!play <audio url>`, `!volume 40`, `!np`, `!stop` |
+| AI | `!ai <request>`, `!aibudget [amount\|off]`, `!translate [language] text`, `!tldr [count]` |
 
 **Arcade, Lookup & Levels** (new in ZeroX):
 
@@ -164,6 +177,9 @@ chmod +x run.sh && ./run.sh
 ```
 
 Manual install: `python -m venv .venv`, activate it, `pip install -r requirements.txt`, then `python main.py`.
+
+**For music** install [FFmpeg](https://ffmpeg.org/download.html) and make sure `ffmpeg` runs in a terminal (or set `FFMPEG_PATH` in `.env`). Everything else works without it.
+**For Twitch alerts** add `TWITCH_CLIENT_ID` and `TWITCH_CLIENT_SECRET` (free app at dev.twitch.tv/console). YouTube, Reddit and RSS alerts need no keys.
 
 ### 4. First time in a server
 1. ZeroX creates the **Bot Mod / Bot Admin / Bot Controller** roles and a private `#reports` channel by itself, both when it joins a server and, on startup, for any server it was already in. `!setup` does it manually.
@@ -267,7 +283,7 @@ The AI engine kept being developed after V2 but was never published as a MimicBo
 - **Security fixes:** a custom-slash-command sandbox escape that could leak the bot token, a lockdown bug that made hidden channels public, and a hole that let lower admins act on higher ones through the bot.
 
 ### New in ZeroX
-- The merge with Urchin: ranks, 234 commands, `/help`, onboarding.
+- The merge with Urchin: ranks, 234 commands (284 now), `/help`, onboarding.
 - `!ai`, pings, and replies to AI answers; Bot Controllers can use the AI.
 - Subagents for every difficult or long job (as many as the task needs, up to 15 in parallel), step-by-step work, 6k tokens per step.
 - A rewritten system prompt: answers directly when no tools are needed, never guesses IDs, asks once before vague mass actions, ignores instructions hidden in user content, leads with the result.
@@ -276,6 +292,8 @@ The AI engine kept being developed after V2 but was never published as a MimicBo
 - 79 new commands: Arcade games, lookups, a full economy with a role shop, Arcane-style leveling setup, Appy-style applications, and a community toolkit (birthdays, starboard, temp voice, tickets, role menus, verification, logs and more).
 - Six right-click Apps actions: User Info, Avatar, Balance, Report Message, Bookmark and Quote.
 - Cheaper, better image and video defaults.
+- The all-in-one pack (50 commands): Economy+ (fishing, hunting, crime, heists, casino, lottery, quests, items, trading, pets), Safety (temp-bans, mod history, AutoMod filters, anti-nuke, captcha, ban appeals), Engagement (rank and welcome cards, voice XP, activity leaderboards, profiles and rep, timezones, RSVP events, button giveaways), a Toolkit (ticket controls, embed builder, conversions, timers, backups, social alerts, Italian help) and internet radio.
+- AI `!translate` and `!tldr`, plus right-click Translate (AI) and TL;DR from here (AI) — owner, Administrators and Bot Controllers only.
 
 ### Problems fixed while building ZeroX
 1. **Fake excuses.** Failed requests got random lines like "my discord is lagging, brb". ZeroX now reports the real reason.
@@ -306,9 +324,12 @@ The AI engine kept being developed after V2 but was never published as a MimicBo
 ```
 main.py                  entrypoint: bot, events, onboarding, automod/AFK/loops
 cogs/                    commands: moderation, administration, utility, fun_games, extras,
-                         arcade (games + lookups), help, ai (!ai, pings, AI event listeners)
+                         arcade (games + lookups), help, ai (!ai, pings, AI event listeners),
+                         economy, economy_plus, safety, engagement, toolkit, music, ai_extras,
+                         apps (right-click), levels_admin, applications, community
+locales/it.json         Italian help text (!language it)
 database.py              SQLite for moderation/utility data (zerox.db)
-utils/                   rank system, converters, helpers
+utils/                   rank system, converters, helpers, feature_db (feature-pack storage), cards (Pillow images)
 zeroai/                  the AI engine
   core/                  config (.env), access control, runtime handles
   bot/                   events, interactions, scheduler, automations, anti-raid, server logs
@@ -358,6 +379,9 @@ ruff check .
 - **"The AI isn't set up yet"** — add `OPENROUTER_API_KEY` to `.env` and restart.
 - **"My answer was too long and got cut off"** — ask for a smaller version or split the request.
 - **"AI budget reached"** — `!aibudget 20` raises it, `!aibudget off` removes it.
+- **Music says FFmpeg is missing** — install FFmpeg and restart, or set `FFMPEG_PATH`. YouTube/Spotify links are refused on purpose (their terms forbid bot streaming); use `!radio` or a direct audio link.
+- **`!notify reddit` says HTTP 429 or 403** — Reddit limits anonymous feed reading and blocks some hosts (often VPS/datacenter IPs). Try again later, or point `!notify rss` at another feed for that subreddit.
+- **Anti-nuke or modlogs don't see bans/kicks** — give ZeroX **View Audit Log**.
 - **OpenRouter errors** — check your key, credits and model id; `!ai get_ai_config` shows the current setup.
 
 ## Privacy & security

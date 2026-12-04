@@ -275,6 +275,66 @@ COMMANDS_METADATA = {
             "tier": TIER_CONTROLLER,
             "ai": True,
         },
+        {"name": "translate", "syntax": "!translate [language] text", "example": "!translate italian good morning", "desc": "AI translation; reply to a message to translate it. Also right-click a message → Apps → Translate (AI).", "tier": TIER_CONTROLLER, "ai": True},
+        {"name": "tldr", "syntax": "!tldr [10-200]", "example": "!tldr 100", "desc": "AI summary of the last messages in this channel. Also right-click → Apps → TL;DR from here (AI).", "tier": TIER_CONTROLLER, "ai": True},
+    ],
+    "Safety": [
+        {"name": "tempban", "syntax": "!tempban @user 7d [reason]", "example": "!tempban alex 3d raiding", "desc": "Bans a member for a while, then unbans them automatically. They get an Appeal button if appeals are on.", "tier": TIER_ADMIN},
+        {"name": "modlogs", "syntax": "!modlogs @user|id", "example": "!modlogs alex", "desc": "A member's warnings, bans, kicks, timeouts and temp-ban in one list.", "tier": TIER_MOD},
+        {"name": "filter", "syntax": "!filter [spam|caps|invites|links on/off · mentions N · allow domain]", "example": "!filter invites on", "desc": "Extra AutoMod: message bursts, mass mentions, caps, invite links, links (with allowed domains). Staff are never filtered.", "tier": TIER_ADMIN},
+        {"name": "antinuke", "syntax": "!antinuke on|off [limit] · !antinuke whitelist @user", "example": "!antinuke on 3", "desc": "Stops mass channel/role deletes, bans and kicks: removes the culprit's dangerous roles (kicks rogue bots) and alerts the owner.", "tier": TIER_CONTROLLER},
+        {"name": "captcha", "syntax": "!captcha #channel @role | off", "example": "!captcha #verify @Verified", "desc": "Picture-code verification: members solve a captcha to get the role.", "tier": TIER_ADMIN},
+        {"name": "appeals", "syntax": "!appeals #channel | off", "example": "!appeals #ban-appeals", "desc": "Banned members get an Appeal button in DMs; staff accept or deny in this channel.", "tier": TIER_ADMIN},
+    ],
+    "Economy+": [
+        {"name": "fish", "syntax": "!fish", "desc": "Go fishing for coins (needs a fishing rod, every 3 min).", "tier": TIER_MEMBER},
+        {"name": "hunt", "syntax": "!hunt", "desc": "Go hunting for coins (needs a bow, every 3 min).", "tier": TIER_MEMBER},
+        {"name": "crime", "syntax": "!crime", "desc": "Commit a crime: big payout or a fine (every 30 min).", "tier": TIER_MEMBER},
+        {"name": "heist", "syntax": "!heist @user", "example": "!heist alex", "desc": "Rob a wallet with a crew; more crew, better odds (every 2h).", "tier": TIER_MEMBER},
+        {"name": "casino", "syntax": "!casino coinflip|dice|roulette|slots …", "example": "!casino roulette red 500", "desc": "Casino games with bets: coinflip ×2, dice ×5, roulette up to ×36, slots up to ×10.", "tier": TIER_MEMBER},
+        {"name": "lottery", "syntax": "!lottery · !lottery buy [n]", "example": "!lottery buy 5", "desc": "Daily lottery: 100 coins per ticket, one winner takes the pot.", "tier": TIER_MEMBER},
+        {"name": "quests", "syntax": "!quests", "desc": "Today's 3 quests with coin rewards, plus a bonus for finishing all.", "tier": TIER_MEMBER},
+        {"name": "itemshop", "syntax": "!itemshop", "desc": "Built-in items: fishing rod, bow, padlock, lucky clover, energy drink, mystery box, XP potion, pet food.", "tier": TIER_MEMBER},
+        {"name": "buyitem", "syntax": "!buyitem name [qty]", "example": "!buyitem fishing rod", "desc": "Buys a built-in item.", "tier": TIER_MEMBER},
+        {"name": "use", "syntax": "!use item", "example": "!use mystery box", "desc": "Uses an item (padlock, lucky clover, energy drink, mystery box, XP potion).", "tier": TIER_MEMBER},
+        {"name": "bag", "syntax": "!bag [member]", "desc": "Your built-in items and active effects.", "tier": TIER_MEMBER},
+        {"name": "giveitem", "syntax": "!giveitem @user item [qty]", "example": "!giveitem alex padlock", "desc": "Gives items to a member.", "tier": TIER_MEMBER},
+        {"name": "trade", "syntax": "!trade @user qty item for price", "example": "!trade alex 2 padlock for 700", "desc": "Sells items to a member for coins; they confirm with a button.", "tier": TIER_MEMBER},
+        {"name": "pet", "syntax": "!pet · adopt type name · feed · play · rename · release", "example": "!pet adopt dog Rex", "desc": "Adopt a pet; a fed pet boosts fish/hunt/crime earnings up to +30%.", "tier": TIER_MEMBER},
+    ],
+    "Engagement": [
+        {"name": "rankcard", "syntax": "!rankcard [member]", "desc": "Your level as an image card.", "tier": TIER_MEMBER},
+        {"name": "profile", "syntax": "!profile [member]", "desc": "Profile with bio, rep, level, coins, pet and local time.", "tier": TIER_MEMBER},
+        {"name": "bio", "syntax": "!bio text | clear", "example": "!bio I love pizza", "desc": "Sets the bio on your profile.", "tier": TIER_MEMBER},
+        {"name": "rep", "syntax": "!rep @user", "example": "!rep alex", "desc": "Gives a reputation point (once a day).", "tier": TIER_MEMBER},
+        {"name": "top", "syntax": "!top [week|month|all] [messages|voice]", "example": "!top month voice", "desc": "Most active members by messages or voice minutes.", "tier": TIER_MEMBER},
+        {"name": "serverstats", "syntax": "!serverstats", "desc": "Joins, leaves and messages over the last 7 days.", "tier": TIER_MEMBER},
+        {"name": "timezone", "syntax": "!timezone set Europe/Rome | remove", "example": "!timezone set UTC+2", "desc": "Saves your timezone for events and profiles.", "tier": TIER_MEMBER},
+        {"name": "time", "syntax": "!time [member]", "example": "!time alex", "desc": "A member's local time.", "tier": TIER_MEMBER},
+        {"name": "events", "syntax": "!events · !rsvp create Title | when | text · !rsvp cancel id", "example": "!rsvp create Movie night | tomorrow 21:00 | Dune", "desc": "Events with Going/Maybe/Can't buttons; going members get pinged 15 min before. Creating needs Bot Admin.", "tier": TIER_MEMBER},
+        {"name": "gstart", "syntax": "!gstart 1h 2 prize [| need @role] [| bonus @role]", "example": "!gstart 1d 1 Nitro | need @Level 10 | bonus @Booster", "desc": "Button giveaway with a required role and double entries for a bonus role.", "tier": TIER_ADMIN},
+        {"name": "gend", "syntax": "!gend id", "example": "!gend 4", "desc": "Ends a button giveaway now.", "tier": TIER_ADMIN},
+        {"name": "greroll", "syntax": "!greroll id [count]", "example": "!greroll 4", "desc": "New winners for an ended button giveaway.", "tier": TIER_ADMIN},
+        {"name": "glist", "syntax": "!glist", "desc": "Running button giveaways.", "tier": TIER_MEMBER},
+        {"name": "voicexp", "syntax": "!voicexp on|off [xp per minute]", "example": "!voicexp on 8", "desc": "XP for talking in voice (not alone, not deafened).", "tier": TIER_ADMIN},
+        {"name": "welcomecard", "syntax": "!welcomecard on|off", "desc": "Adds an image card to the welcome message.", "tier": TIER_ADMIN},
+    ],
+    "Toolkit": [
+        {"name": "ticket", "syntax": "!ticket close|claim|add @user|remove @user|rename name", "example": "!ticket add alex", "desc": "Ticket controls inside a ticket channel. Claim and rename are for staff.", "tier": TIER_MEMBER},
+        {"name": "embedbuilder", "syntax": "!embedbuilder [#channel]", "example": "!embedbuilder #announcements", "desc": "Build an embed in a form and post it.", "tier": TIER_ADMIN},
+        {"name": "convert", "syntax": "!convert amount from to", "example": "!convert 100 usd eur", "desc": "Converts units (km/mi, kg/lb, c/f, l/gal, mb/gb…) and currencies.", "tier": TIER_MEMBER},
+        {"name": "timer", "syntax": "!timer 10m [label]", "example": "!timer 25m study", "desc": "A countdown that pings you when it ends (max 24h).", "tier": TIER_MEMBER},
+        {"name": "backup", "syntax": "!backup create|list|info|load id confirm|delete", "example": "!backup create before-revamp", "desc": "Saves roles, channels and permissions; restores what's missing (never deletes).", "tier": TIER_CONTROLLER},
+        {"name": "notify", "syntax": "!notify youtube|twitch|reddit|rss source #channel [text] · list · remove id", "example": "!notify youtube @MrBeast #videos", "desc": "New videos, live streams, Reddit posts or RSS items posted in a channel.", "tier": TIER_ADMIN},
+        {"name": "language", "syntax": "!language en|it", "example": "!language it", "desc": "Language for help and command descriptions.", "tier": TIER_ADMIN},
+    ],
+    "Music": [
+        {"name": "radios", "syntax": "!radios query", "example": "!radios lofi", "desc": "Searches internet radio stations.", "tier": TIER_MEMBER},
+        {"name": "radio", "syntax": "!radio query|number", "example": "!radio lofi", "desc": "Plays a radio station in your voice channel.", "tier": TIER_MEMBER},
+        {"name": "play", "syntax": "!play url", "example": "!play https://example.com/song.mp3", "desc": "Plays a direct audio link (no YouTube/Spotify).", "tier": TIER_MEMBER},
+        {"name": "stop", "syntax": "!stop", "desc": "Stops the music and leaves voice.", "tier": TIER_MEMBER},
+        {"name": "volume", "syntax": "!volume 0-150", "example": "!volume 40", "desc": "Music volume.", "tier": TIER_MEMBER},
+        {"name": "np", "syntax": "!np", "desc": "What's playing now.", "tier": TIER_MEMBER},
     ],
     "Server": [
         {"name": "afk", "syntax": "!afk [message]", "example": "!afk grabbing food", "desc": "Marks you as AFK until you talk again.", "tier": TIER_MEMBER},
@@ -316,6 +376,11 @@ CATEGORY_EMOJI = {
     "Economy": "🪙",
     "Arcade": "🕹️",
     "Lookup": "🔎",
+    "Safety": "🚨",
+    "Economy+": "🎣",
+    "Engagement": "🎉",
+    "Toolkit": "🧰",
+    "Music": "🎵",
 }
 
 
@@ -335,19 +400,47 @@ def find_command_meta(name: str):
     return None, None
 
 
-def command_help_embed(meta: dict, category: str, prefix: str) -> discord.Embed:
+_LOCALES: dict[str, dict] = {}
+
+
+def guild_lang(guild_id: int | None) -> dict:
+    """The help translation table for a server's `!language` (empty = English)."""
+    if not guild_id:
+        return {}
+    try:
+        from utils import feature_db
+
+        code = feature_db.kv_get(guild_id, "lang", None)
+    except Exception:  # noqa: BLE001 - help must work even if settings can't be read
+        return {}
+    if not code:
+        return {}
+    if code not in _LOCALES:
+        import json
+        from pathlib import Path
+
+        try:
+            _LOCALES[code] = json.loads((Path(__file__).resolve().parents[1] / "locales" / f"{code}.json").read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            _LOCALES[code] = {}
+    return _LOCALES[code]
+
+
+def command_help_embed(meta: dict, category: str, prefix: str, guild_id: int | None = None) -> discord.Embed:
+    loc = guild_lang(guild_id)
+    lbl = loc.get("_labels", {})
     syntax = with_prefix(meta["syntax"], prefix)
     example = with_prefix(meta["example"], prefix) if meta.get("example") else syntax
-    desc = with_prefix(meta["desc"], prefix)
+    desc = with_prefix(loc.get(meta["name"], meta["desc"]), prefix)
     embed = discord.Embed(
         title=f"{prefix}{meta['name']}",
         description=desc,
         color=discord.Color.purple(),
     )
-    embed.add_field(name="Usage", value=f"`{syntax}`", inline=False)
-    embed.add_field(name="Example", value=f"`{example}`", inline=False)
-    embed.add_field(name="Rank", value=TIER_LABELS.get(meta["tier"], "Member"), inline=True)
-    embed.add_field(name="Category", value=category, inline=True)
+    embed.add_field(name=lbl.get("Usage", "Usage"), value=f"`{syntax}`", inline=False)
+    embed.add_field(name=lbl.get("Example", "Example"), value=f"`{example}`", inline=False)
+    embed.add_field(name=lbl.get("Rank", "Rank"), value=TIER_LABELS.get(meta["tier"], "Member"), inline=True)
+    embed.add_field(name=lbl.get("Category", "Category"), value=category, inline=True)
     embed.set_footer(text=f"Names work too — you don't have to mention.  ·  {prefix}aliases for shortcuts")
     return embed
 
@@ -394,13 +487,14 @@ class HelpCategorySelect(discord.ui.Select):
             TIER_ADMIN: "Admin",
             TIER_CONTROLLER: "Controller",
         }
+        loc = guild_lang(interaction.guild.id if interaction.guild else None)
         lines = []
         for cmd in accessible_commands:
             badge = tier_badges.get(cmd["tier"], "Member")
             syntax = with_prefix(cmd["syntax"], self.prefix)
-            desc = with_prefix(cmd["desc"], self.prefix)
+            desc = with_prefix(loc.get(cmd["name"], cmd["desc"]), self.prefix)
             lines.append(f"`{syntax}` — {desc} *({badge}+)*")
-        body = "\n".join(lines) or "No commands in this category for your rank."
+        body = "\n".join(lines) or loc.get("_labels", {}).get("none", "No commands in this category for your rank.")
         if len(body) > 3900:
             body = body[:3899] + "…"
         embed = discord.Embed(
@@ -475,7 +569,7 @@ class Help(commands.Cog):
             name = command.name if command else lookup
             category, meta = find_command_meta(name)
             if meta and can_see(meta, ctx.author, user_tier):
-                return await _help_respond(ctx, embed=command_help_embed(meta, category, prefix))
+                return await _help_respond(ctx, embed=command_help_embed(meta, category, prefix, ctx.guild.id if ctx.guild else None))
             if meta:
                 return await _help_respond(
                     ctx,

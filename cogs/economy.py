@@ -10,6 +10,7 @@ import discord
 from discord.ext import commands
 
 from utils import economy_db as eco
+from utils import feature_db as fdb
 from utils.converters import FriendlyMember, FriendlyRole
 from utils.helpers import truncate
 from utils.permissions import TIER_ADMIN, TIER_MEMBER, has_tier
@@ -88,6 +89,7 @@ class Economy(commands.Cog):
         bonus = min(streak - 1, 7) * 25 if kind == "daily" else 0
         note = f" (incl. +{bonus} streak bonus, 🔥 {streak} days)" if bonus else ""
         await ctx.send(f"✅ You got {fmt(amount + bonus)}{note}. Wallet: {fmt(wallet)}")
+        self.bot.dispatch("zx_progress", ctx, kind)
 
     @commands.command(name="daily", description="Claim your daily coins (streaks give a bonus).")
     @has_tier(TIER_MEMBER)
@@ -109,6 +111,7 @@ class Economy(commands.Cog):
             await ctx.send(f"😮‍💨 You're tired. You can work again in **{human_time(cd.seconds_left)}**.")
             return
         await ctx.send(f"💼 You {random.choice(JOBS)} and earned {fmt(pay)}. Wallet: {fmt(wallet)}")
+        self.bot.dispatch("zx_progress", ctx, "work")
 
     # ---------- moving coins ----------
 
@@ -131,6 +134,7 @@ class Economy(commands.Cog):
             return
         await ctx.send(f"💸 {ctx.author.mention} sent {fmt(value)} to {member.mention}.",
                        allowed_mentions=discord.AllowedMentions(users=[member]))
+        self.bot.dispatch("zx_progress", ctx, "pay")
 
     async def _bank(self, ctx: commands.Context, amount: str, to_bank: bool) -> None:
         try:
@@ -162,6 +166,9 @@ class Economy(commands.Cog):
             await ctx.send("You can't rob a bot. It has nothing. Literally.")
             return
         success = random.random() < 0.40
+        if success and await self._run(fdb.consume_effect, ctx.guild.id, member.id, "padlock"):
+            await ctx.send(f"🔒 {member.display_name}'s padlock stopped you. The padlock broke, try again later.")
+            return
         try:
             res = await self._run(
                 eco.rob, ctx.guild.id, ctx.author.id, member.id,
